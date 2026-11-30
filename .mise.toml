@@ -20,7 +20,7 @@ python = "3.14.10"
 uv = "0.13.8"
 # `mdd search` shells out to ripgrep, and the search tests exercise it, so it
 # is a real dependency rather than an optional nicety.
-ripgrep = "15.2.0"
+ripgrep = "16.0.0"
 # Documentation site only. `mise run ci` never touches these, so a contributor
 # working on Python pays nothing for them beyond `mise install`.
 bun = "1.4.4"
