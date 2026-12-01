@@ -10,7 +10,6 @@ of a placeholder fails with ``EDEADLK`` ("Resource deadlock avoided").
 from __future__ import annotations
 
 import ctypes
-import ctypes.util
 import sys
 
 from mdd.utils.logging import get_logger
@@ -21,6 +20,12 @@ log = get_logger(__name__)
 _IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES = 3
 _IOPOL_SCOPE_PROCESS = 0
 _IOPOL_MATERIALIZE_DATALESS_FILES_ON = 2
+_IOPOL_MATERIALIZE_DATALESS_FILES_BASIC_MASK = 3
+
+
+def _load_libc() -> ctypes.CDLL:
+    """Return the C library already loaded into this process."""
+    return ctypes.CDLL(None, use_errno=True)
 
 
 def allow_dataless_materialization() -> bool:
@@ -31,15 +36,20 @@ def allow_dataless_materialization() -> bool:
     """
     if sys.platform != "darwin":
         return False
-    libc_path = ctypes.util.find_library("c")
-    if libc_path is None:
-        log.warning("Could not locate libc; cloud-only OneDrive files may fail to read.")
-        return False
-    libc = ctypes.CDLL(libc_path, use_errno=True)
-    before: int = libc.getiopolicy_np(
+    libc = _load_libc()
+    current: int = libc.getiopolicy_np(
         _IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES, _IOPOL_SCOPE_PROCESS
     )
-    if before == _IOPOL_MATERIALIZE_DATALESS_FILES_ON:
+    if current == -1:
+        log.warning(
+            "Could not read the cloud-only file download policy (errno %d); "
+            "trying to enable it anyway.",
+            ctypes.get_errno(),
+        )
+    elif (
+        current & _IOPOL_MATERIALIZE_DATALESS_FILES_BASIC_MASK
+        == _IOPOL_MATERIALIZE_DATALESS_FILES_ON
+    ):
         return True
     rc: int = libc.setiopolicy_np(
         _IOPOL_TYPE_VFS_MATERIALIZE_DATALESS_FILES,
@@ -53,5 +63,5 @@ def allow_dataless_materialization() -> bool:
             ctypes.get_errno(),
         )
         return False
-    log.info("Enabled on-demand download of cloud-only files (policy was %d).", before)
+    log.info("Enabled on-demand download of cloud-only files.")
     return True

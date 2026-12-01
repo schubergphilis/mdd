@@ -247,6 +247,21 @@ class TestSyncFolderBasic:
         assert summary.first_sync_docx == 0
         assert summary.errors == []
 
+    def test_enables_dataless_materialization(self, tmp_path: Path) -> None:
+        site = tmp_path / "MySite"
+        site.mkdir()
+        output = tmp_path / "output"
+        output.mkdir()
+
+        with (
+            patch("mdd.sharepoint.sync._check_dirty"),
+            patch("mdd.utils.blacklist.check_sharepoint"),
+            patch("mdd.sharepoint.sync.allow_dataless_materialization") as mock_allow,
+        ):
+            _ = sync_folder(site, output_dir=output, dry_run=True)
+
+        mock_allow.assert_called_once_with()
+
     def test_dry_run_prints_plan_and_touches_nothing(
         self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
     ) -> None:

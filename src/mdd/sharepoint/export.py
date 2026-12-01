@@ -29,6 +29,7 @@ from mdd.sharepoint.sync import (
     resolve_sync_root,
 )
 from mdd.utils.blacklist import check_sharepoint
+from mdd.utils.cloud_files import allow_dataless_materialization
 from mdd.utils.frontmatter import parse_yaml_mapping, split_frontmatter
 from mdd.utils.logging import get_logger
 from mdd.utils.safe_write import atomic_write_text, refuse_symlink_below
@@ -472,6 +473,8 @@ def export_site(
     # Blacklist gate BEFORE any file walk
     check_sharepoint(site_entry.derived_site_name)
 
+    _ = allow_dataless_materialization()
+
     rn = repo_name(site_name, mapping)
     summary = ExportSummary()
     all_files = _walk_site(site_entry.path)
@@ -527,6 +530,7 @@ def export_folder(
 
     # Blacklist gate BEFORE any file walk (mirrors export_site behaviour)
     check_sharepoint(site_name)
+    _ = allow_dataless_materialization()
 
     summary = ExportSummary()
     all_files = _walk_site(local_path)
