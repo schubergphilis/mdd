@@ -19,7 +19,6 @@ from mdd.sharepoint.mapping import (
 from mdd.sharepoint.models import SharepointCliConfig
 from mdd.sharepoint.sync import SyncError, SyncRootMissing, list_sites, resolve_sync_root
 from mdd.utils.blacklist import BlacklistConfigError, BlacklistError
-from mdd.utils.cloud_files import allow_dataless_materialization
 from mdd.utils.logging import get_logger
 from mdd.utils.mddignore import MddIgnore
 
@@ -281,7 +280,6 @@ def _run_sync_site(ns: argparse.Namespace) -> int:
         return resolved_out
 
     matcher = _load_mddignore(resolved_out, args.ignore)
-    _ = allow_dataless_materialization()
 
     try:
         summary = sync_site(
@@ -322,7 +320,6 @@ def _run_sync_folder(ns: argparse.Namespace) -> int:
         return 1
 
     matcher = _load_mddignore(args.output, args.ignore)
-    _ = allow_dataless_materialization()
 
     try:
         summary = sync_folder(

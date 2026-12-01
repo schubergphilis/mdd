@@ -7,7 +7,8 @@ to the stdlib root logger in production, but in tests we want caplog to
 work without each test attaching a handler manually.
 
 Also wires the default mirror backend the way the CLI entry point does,
-so tests can call the sync engines directly.
+so tests can call the sync engines directly, and keeps those engines from
+changing the test process's real macOS I/O policy.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import logging
 import pytest
 
 from mdd.mirror.registry import set_default_backend
+from mdd.utils import cloud_files
 
 
 @pytest.fixture(autouse=True)
@@ -37,3 +39,25 @@ def _mdd_default_backend() -> None:  # pyright: ignore[reportUnusedFunction]
     same value this project's ``main()`` uses.
     """
     set_default_backend("git")
+
+
+class _PolicyAlreadyOnLibc:
+    """Stand-in libc whose dataless-materialization policy is already on."""
+
+    def getiopolicy_np(self, iotype: int, scope: int) -> int:
+        del iotype, scope
+        return 2
+
+    def setiopolicy_np(self, iotype: int, scope: int, policy: int) -> int:
+        del iotype, scope, policy
+        raise AssertionError("tests must not change the process I/O policy")
+
+
+@pytest.fixture(autouse=True)
+def _no_real_iopolicy(monkeypatch: pytest.MonkeyPatch) -> None:  # pyright: ignore[reportUnusedFunction]
+    """Keep the SharePoint engines away from the real process I/O policy.
+
+    They switch on dataless-file materialization for the whole process,
+    which would otherwise leak into every later test on macOS.
+    """
+    monkeypatch.setattr(cloud_files, "_load_libc", _PolicyAlreadyOnLibc)

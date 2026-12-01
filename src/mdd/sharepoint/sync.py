@@ -30,6 +30,7 @@ from mdd.sharepoint.mapping import (
     repo_name_collisions,
 )
 from mdd.utils.blacklist import check_sharepoint
+from mdd.utils.cloud_files import allow_dataless_materialization
 from mdd.utils.git import is_git_repo
 from mdd.utils.logging import get_logger
 
@@ -478,6 +479,7 @@ def sync_folder(  # noqa: PLR0913
     check_sharepoint(site_name)
 
     _check_dirty(output_dir)
+    _ = allow_dataless_materialization()
 
     summary = SyncRunSummary()
     # prune-ignored runs BEFORE the normal sync walk so the

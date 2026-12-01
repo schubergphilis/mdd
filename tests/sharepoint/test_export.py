@@ -49,6 +49,17 @@ class TestDeriveSiteName:
 
 
 class TestExportFolder:
+    def test_enables_dataless_materialization(self, tmp_path: Path) -> None:
+        site_dir = tmp_path / "MySite"
+        site_dir.mkdir()
+        output_dir = tmp_path / "output"
+        output_dir.mkdir()
+
+        with patch("mdd.sharepoint.export.allow_dataless_materialization") as mock_allow:
+            _ = export_folder(site_dir, output_dir=output_dir)
+
+        mock_allow.assert_called_once_with()
+
     def test_basic_md_copy(self, tmp_path: Path) -> None:
         site_dir = tmp_path / "MySite"
         site_dir.mkdir()
@@ -669,6 +680,17 @@ class TestExportSite:
 
         # Walk should NOT have been called
         mock_walk.assert_not_called()
+
+    def test_export_site_enables_dataless_materialization(self, tmp_path: Path) -> None:
+        sync_root, _site_dir = _make_sync_root(tmp_path, "Engineering")
+        output_dir = tmp_path / "out"
+        output_dir.mkdir()
+        config = _make_config(sync_root)
+
+        with patch("mdd.sharepoint.export.allow_dataless_materialization") as mock_allow:
+            _ = export_site("Engineering", config=config, mapping={}, output_dir=output_dir)
+
+        mock_allow.assert_called_once_with()
 
     def test_export_site_copies_md(self, tmp_path: Path) -> None:
         sync_root, site_dir = _make_sync_root(tmp_path, "Engineering")
