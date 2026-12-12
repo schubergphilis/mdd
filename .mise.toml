@@ -17,14 +17,14 @@ minimum_release_age = "7d"
 # like "0.13" within its range, so a prefix would only move by hand.
 [tools]
 python = "3.14.10"
-uv = "0.13.8"
+uv = "0.13.13"
 # `mdd search` shells out to ripgrep, and the search tests exercise it, so it
 # is a real dependency rather than an optional nicety.
 ripgrep = "15.2.0"
 # Documentation site only. `mise run ci` never touches these, so a contributor
 # working on Python pays nothing for them beyond `mise install`.
-bun = "1.4.4"
-vale = "3.27.0"
+bun = "1.4.5"
+vale = "3.29.0"
 
 [env]
 # uv 0.13 prefers Python 3.15 when it picks an interpreter itself, even with
@@ -64,7 +64,7 @@ run = "uv run complexipy --snapshot-create src/mdd"
 # stays cheap for contributors who never touch a workflow.
 [tasks.actions-lint]
 description = "actionlint + shellcheck over .github/workflows"
-tools = { "aqua:rhysd/actionlint" = "1.7.12", shellcheck = "0.11.0" }
+tools = { "aqua:rhysd/actionlint" = "1.7.12", shellcheck = "0.12.0" }
 run = "actionlint"
 
 [tasks.verify-clean]
