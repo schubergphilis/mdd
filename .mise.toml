@@ -114,7 +114,13 @@ docker run --rm -v "$PWD:/work:ro" -w /work --entrypoint renovate-config-validat
 description = "pip-audit (OSV) over the dependency closure"
 # pip-audit >= 2.10 rejects --disable-pip unless it is paired with -r, and CI
 # logs are not a terminal, so the spinner goes too.
-run = "uv run pip-audit --progress-spinner off"
+#
+# Temporary exception: GHSA-rr9w-vmjp-9cg9 (CVE-2026-137940) has no fixed
+# Pillow release yet; 13.0.0 is the latest. A crafted image can crash
+# ImageMath integer division. Neither mdd nor its dependencies use ImageMath.
+# pip-audit can't expire an exception, so remove it with the first Pillow
+# release after 13.0.0.
+run = "uv run pip-audit --progress-spinner off --ignore-vuln GHSA-rr9w-vmjp-9cg9"
 
 [tasks.check-mdd-commands]
 description = "Verify every `mdd …` string in user-facing prose is a real command"
